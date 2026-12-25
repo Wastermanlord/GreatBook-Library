@@ -1,0 +1,119 @@
+
+html, body, div, span, applet, object, iframe,
+h1, h2, h3, h4, h5, h6, p, blockquote, pre,
+a, abbr, acronym, address, big, cite, code,
+del, dfn, em, img, ins, kbd, q, s, samp,
+small, strike, strong, sub, sup, tt, var,
+b, u, i, center,
+dl, dt, dd, ol, ul, li,
+fieldset, form, label, legend,
+table, caption, tbody, tfoot, thead, tr, th, td,
+article, aside, canvas, details, embed, 
+figure, figcaption, footer, header, hgroup, 
+menu, nav, output, ruby, section, summary,
+time, mark, audio, video {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	font-size: 100%;
+	font: inherit;
+	vertical-align: baseline;
+}
+article, aside, details, figcaption, figure, 
+footer, header, hgroup, menu, nav, section {
+	display: block;
+}
+body {
+	line-height: 1;
+}
+ol, ul {
+	list-style: none;
+}
+blockquote, q {
+	quotes: none;
+}
+blockquote:before, blockquote:after,
+q:before, q:after {
+	content: '';
+	content: none;
+}
+table {
+	border-collapse: collapse;
+	border-spacing: 0;
+}
+
+:root {
+    --primary-color: #1a2a43;
+    --secondary-color: #0d1b2a;
+    --text-color: #ffffff;
+    --accent-color: #d4af37;
+    --background-color: #f8f9fa;
+    --card-background: #ffffff;
+    --text-primary: #2c3e50;
+    --text-secondary: #505a66;
+    --font-heading: 'Playfair Display', serif;
+    --font-body: 'Poppins', sans-serif;
+    --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --shadow-medium: 0 6px 16px rgba(0, 0, 0, 0.12);
+    --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    --border-radius: 8px;
+    --chapter-nav-bg: #ffffff;
+}
+
+[data-theme="dark"] {
+    --primary-color: #e0e0e0;
+    --secondary-color: #111318;
+    --text-color: #e0e0e0;
+    --accent-color: #f0c940;
+    --background-color: #1a1c20;
+    --card-background: #23262b;
+    --text-primary: #e0e0e0;
+    --text-secondary: #a0a5b0;
+    --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.4);
+    --shadow-medium: 0 6px 16px rgba(0, 0, 0, 0.5);
+    --chapter-nav-bg: #23262b;
+}
+
+[data-theme="dark"] .chapter-nav {
+    background: var(--chapter-nav-bg);
+}
+[data-theme="dark"] .chapter-nav-link,
+[data-theme="dark"] .chapter-nav-link i,
+[data-theme="dark"] .chapter-nav-link i::before,
+[data-theme="dark"] .chapter-nav-link:hover {
+    border-color: rgba(255,255,255,0.08);
+    color: var(--text-primary);
+}
+[data-theme="dark"] .chapter-nav-link .gb-icon {
+    filter: invert(1);
+    opacity: 0.9;
+}
+[data-theme="dark"] .circle {
+    background: #2a2d33;
+}
+[data-theme="dark"] .badge-progress {
+    color: #0b1b2b;
+}
+[data-theme="dark"] .btn,
+[data-theme="dark"] .settings-row .font-toggle-btn.active,
+[data-theme="dark"] .filter-btn.active,
+[data-theme="dark"] #installBtn,
+[data-theme="dark"] .apk-update-banner,
+[data-theme="dark"] .apk-update-banner a,
+[data-theme="dark"] .apk-update-banner button,
+[data-theme="dark"] .share-btn,
+[data-theme="dark"] .back-to-top {
+    color: #111318;
+}
+[data-theme="dark"] img {
+    opacity: 0.9;
+}
+
+body {
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
