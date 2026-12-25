@@ -5,4 +5,5 @@
   <url><loc>https://greatbooklibrary.netlify.app/noticias.html</loc><priority>0.8</priority></url>
   <url><loc>https://greatbooklibrary.netlify.app/descargas.html</loc><priority>0.8</priority></url>
   <url><loc>https://greatbooklibrary.netlify.app/terminos.html</loc><priority>0.5</priority></url>
+  <url><loc>https://greatbooklibrary.netlify.app/privacidad.html</loc><priority>0.5</priority></url>
 </urlset>

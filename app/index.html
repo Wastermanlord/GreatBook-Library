@@ -7,6 +7,7 @@
 
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
     <link rel="stylesheet" href="style.css">
 
     <title>GreatBook Library</title>
@@ -77,63 +78,9 @@
 <p>&copy; 2026 GreatBook Library. Todos los derechos reservados.</p>
 </footer>
 
-    <script src="updater.js"></script>
-    <script>
-    // Hide splash screen after load
-    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen) {
-        window.Capacitor.Plugins.SplashScreen.hide();
-    }
-    </script>
-    <script src="responsivo.js"></script>
-    <script>
-    // APK update notification for Android
-    window.addEventListener('apk-update-available', function(e) {
-        var v = e.detail.version;
-        var url = e.detail.url;
-        var banner = document.createElement('div');
-        banner.style.cssText = 'position:fixed;top:0;left:0;right:0;background:var(--accent-color);color:var(--primary-color);padding:12px 20px;text-align:center;z-index:9999;font-weight:600;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;';
-        banner.innerHTML = '<span>Nueva versión disponible: v' + v + '</span>' +
-            '<a href="' + url + '" style="color:var(--primary-color);text-decoration:underline;font-weight:700;" target="_blank">Descargar APK</a>' +
-            '<button onclick="this.parentElement.remove()" style="background:none;border:none;color:var(--primary-color);cursor:pointer;font-size:1.2rem;padding:0 4px;">&times;</button>';
-        document.body.appendChild(banner);
-    });
-
-    // Content updated toast
-    window.addEventListener('content-updated', function() {
-        var toast = document.createElement('div');
-        toast.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1a936f;color:#fff;padding:12px 24px;border-radius:12px;font-size:0.9rem;font-weight:600;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.3);animation:fadeIn 0.3s ease;';
-        toast.textContent = 'Contenido actualizado';
-        document.body.appendChild(toast);
-        setTimeout(() => toast.remove(), 3000);
-    });
-    </script>
-    <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const list = document.getElementById('continueList');
-        const section = document.getElementById('continueSection');
-        const entries = [];
-        for (let i = 0; i < localStorage.length; i++) {
-            const key = localStorage.key(i);
-            if (!key.startsWith('last_cap_')) continue;
-            const bookId = key.replace('last_cap_', '');
-            try {
-                const data = JSON.parse(localStorage.getItem(key));
-                if (!data || !data.chapter) continue;
-                const bookTitle = localStorage.getItem('book_' + bookId) || bookId;
-                entries.push({ bookId, bookTitle, ...data });
-            } catch {}
-        }
-        if (entries.length === 0) return;
-        entries.sort((a, b) => (b.time || 0) - (a.time || 0));
-        section.style.display = '';
-        list.innerHTML = entries.map(e =>
-            `<a href="${e.chapter}" class="continue-card">
-                <strong>${e.bookTitle}</strong>
-                <span>${e.title}</span>
-            </a>`
-        ).join('');
-    });
-    </script>
+    <script type="module" src="updater.ts"></script>
+    <script type="module" src="responsivo.ts"></script>
+    <script type="module" src="home.ts"></script>
 </body>
 
 </html>

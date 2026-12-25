@@ -1,27 +1,24 @@
 {
-  "name": "greatbook-library",
+  "name": "greatbook-library-tauri",
   "version": "1.1.0",
-  "description": "GreatBook Library - Lectura offline",
-  "author": "Wastermanlord",
-  "license": "MIT",
-  "repository": "github:Wastermanlord/GreatBook-Library",
-  "main": "main.js",
+  "private": true,
+  "type": "module",
+  "description": "GreatBook Library - Tauri",
   "scripts": {
-    "start": "electron .",
-    "generate-sw": "node scripts/generate-sw-assets.js",
-    "predist": "node scripts/generate-sw-assets.js",
-    "dist": "electron-builder --linux AppImage --win portable",
-    "prerelease": "node scripts/generate-sw-assets.js",
-    "release": "GH_TOKEN=$(gh auth token) electron-builder --linux AppImage --win nsis portable --publish always"
+    "vite": "vite --host localhost",
+    "build:web": "vite build",
+    "convert-chapters": "node --experimental-strip-types convert-chapters.ts",
+    "tauri": "tauri",
+    "dev": "tauri dev --config rust/tauri.conf.json",
+    "build": "tauri build --config rust/tauri.conf.json --no-bundle"
   },
   "dependencies": {
-    "electron-updater": "^6.0.0"
+    "@tauri-apps/api": "^2.1.0"
   },
   "devDependencies": {
-    "electron": "^35.7.5",
-    "electron-builder": "^25.0.0"
-  },
-  "allowScripts": {
-    "electron@35.7.5": true
+    "@tauri-apps/cli": "^2.1.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.0"
   }
 }

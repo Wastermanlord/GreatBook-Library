@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cargando... | GreatBook</title>
+    <script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/png" href="logo.png" />
     <link rel="manifest" href="manifest.json">
@@ -66,117 +67,47 @@
         <a href="catalogo.html" style="color:var(--primary-color);text-decoration:underline">Volver al catálogo</a>
     </div>
 
-    <script src="responsivo.js"></script>
+    <script type="module" src="chapter-runtime.ts"></script>
+    <script type="module" src="responsivo.ts"></script>
     <script>
-    async function fetchChapter(id) {
-      // Try cached content first (Android updater)
-      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
-        try {
-          const { Filesystem } = window.Capacitor.Plugins;
-          const ret = await Filesystem.readFile({
-            path: 'content_cache/content/' + id + '.json',
-            directory: 'DATA'
-          });
-          return JSON.parse(ret.data);
-        } catch {}
-      }
-      // Fallback to bundled assets
-      const res = await fetch('content/' + id + '.json');
-      if (!res.ok) throw new Error('Not found');
-      return res.json();
-    }
+    // Respaldo para WebView/Tauri: si el módulo no llega a inicializarse,
+    // la lectura no debe quedarse eternamente en "Cargando capítulo...".
+    window.setTimeout(function () {
+        var main = document.getElementById('chapterMain');
+        var loading = document.getElementById('chapterLoading');
+        var error = document.getElementById('chapterError');
+        var section = document.getElementById('chapterSection');
+        var nav = document.getElementById('chapterNav');
+        if (!main || !loading || !error || !section || !nav || main.style.display !== 'none' || window.__greatbookChapterFallbackStarted) return;
 
-    (async () => {
-        const params = new URLSearchParams(window.location.search);
-        const id = params.get('id');
-        const main = document.getElementById('chapterMain');
-        const loading = document.getElementById('chapterLoading');
-        const error = document.getElementById('chapterError');
-        const section = document.getElementById('chapterSection');
-        const nav = document.getElementById('chapterNav');
-
+        window.__greatbookChapterFallbackStarted = true;
+        var id = new URLSearchParams(window.location.search).get('id');
         if (!id) {
             loading.style.display = 'none';
             error.style.display = 'block';
             return;
         }
-
-        try {
-            const data = await fetchChapter(id);
-
-            document.title = data.title + ' | GreatBook';
-            section.innerHTML = data.content;
-
-            let navHtml = '';
-            if (data.prev) {
-                navHtml += '<a class="chapter-nav-link" href="chapter.html?id=' + data.prev.replace('.html', '') + '"><span class="gb-icon gb-icon-arrow-left"></span></a>';
-            }
-            if (data.book) {
-                navHtml += '<a class="chapter-nav-link" href="' + data.book + '"><span class="gb-icon gb-icon-home"></span></a>';
-            }
-            if (data.next) {
-                navHtml += '<a class="chapter-nav-link" href="chapter.html?id=' + data.next.replace('.html', '') + '"><span class="gb-icon gb-icon-arrow-right"></span></a>';
-            }
-            nav.innerHTML = navHtml;
-
-            // Swipe navigation
-            let touchStartX = 0;
-            let touchStartY = 0;
-            document.addEventListener('touchstart', (e) => {
-                touchStartX = e.changedTouches[0].screenX;
-                touchStartY = e.changedTouches[0].screenY;
-            }, { passive: true });
-
-            document.addEventListener('touchend', (e) => {
-                const dx = e.changedTouches[0].screenX - touchStartX;
-                const dy = e.changedTouches[0].screenY - touchStartY;
-                if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 80) {
-                    if (dx < 0 && data.next) {
-                        window.location.href = 'chapter.html?id=' + data.next.replace('.html', '');
-                    } else if (dx > 0 && data.prev) {
-                        window.location.href = 'chapter.html?id=' + data.prev.replace('.html', '');
-                    }
-                }
-            }, { passive: true });
-
-            loading.style.display = 'none';
-            main.style.display = 'block';
-
-            // Restore scroll & reading progress
-            const saved = localStorage.getItem('scroll_' + id);
-            if (saved) window.scrollTo(0, parseInt(saved));
-            window.addEventListener('scroll', () => {
-                localStorage.setItem('scroll_' + id, window.scrollY);
+        id = id.replace(/\.html$/, '');
+        fetch('content/' + encodeURIComponent(id) + '.json', { cache: 'no-store' })
+            .then(function (response) {
+                if (!response.ok) throw new Error('No se encontró el capítulo');
+                return response.json();
+            })
+            .then(function (data) {
+                document.title = data.title + ' | GreatBook';
+                section.innerHTML = data.content || '';
+                nav.innerHTML = (data.prev ? '<a class="chapter-nav-link" href="chapter.html?id=' + encodeURIComponent(data.prev.replace('.html', '')) + '"><span class="gb-icon gb-icon-arrow-left"></span></a>' : '') +
+                    (data.book ? '<a class="chapter-nav-link" href="' + data.book + '"><span class="gb-icon gb-icon-home"></span></a>' : '') +
+                    (data.next ? '<a class="chapter-nav-link" href="chapter.html?id=' + encodeURIComponent(data.next.replace('.html', '')) + '"><span class="gb-icon gb-icon-arrow-right"></span></a>' : '');
+                loading.style.display = 'none';
+                main.style.display = 'block';
+            })
+            .catch(function (reason) {
+                console.error('No se pudo cargar el capítulo:', reason);
+                loading.style.display = 'none';
+                error.style.display = 'block';
             });
-
-            // Share button
-            const shareBtn = document.getElementById('shareBtn');
-            if (shareBtn) {
-                shareBtn.style.display = 'flex';
-                shareBtn.addEventListener('click', async () => {
-                    const shareUrl = window.location.href;
-                    const shareTitle = data.title + ' | GreatBook';
-                    if (navigator.share) {
-                        try {
-                            await navigator.share({ title: shareTitle, url: shareUrl });
-                        } catch {}
-                    } else {
-                        try {
-                            await navigator.clipboard.writeText(shareUrl);
-                            shareBtn.innerHTML = '<span class="gb-icon gb-icon-check"></span>';
-                            setTimeout(() => {
-                                shareBtn.innerHTML = '<span class="gb-icon gb-icon-share"></span>';
-                            }, 2000);
-                        } catch {}
-                    }
-                });
-            }
-
-        } catch (e) {
-            loading.style.display = 'none';
-            error.style.display = 'block';
-        }
-    })();
+    }, 1000);
     </script>
 </body>
 </html>

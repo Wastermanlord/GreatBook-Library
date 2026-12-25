@@ -1,3 +1,24 @@
+// @ts-nocheck
+import { greatbookNative } from './native/greatbookNative'
+
+window.greatbookNative = greatbookNative
+
+// Apply saved theme immediately to prevent flash/reset between pages
+try {
+  const _t = localStorage.getItem('theme')
+  if (_t === 'dark') document.documentElement.setAttribute('data-theme', 'dark')
+  const _fs = localStorage.getItem('fontSize')
+  if (_fs) document.documentElement.style.setProperty('--font-size', _fs)
+  const _ff = localStorage.getItem('fontFamily')
+  if (_ff === 'sans') document.documentElement.style.setProperty('--font-body', "'Poppins', sans-serif")
+  else if (_ff === 'serif') document.documentElement.style.setProperty('--font-body', "'Playfair Display', serif")
+} catch {}
+
+const persist = (key: string, value: string): void => {
+  localStorage.setItem(key, value)
+  void greatbookNative.storage.set(key, value)
+}
+
 try {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js')
 } catch {}
@@ -8,14 +29,35 @@ window.addEventListener('beforeinstallprompt', (e) => {
   deferredPrompt = e
 })
 
-document.addEventListener('DOMContentLoaded', function() {
+async function initGreatbookUI() {
   try {
+    void greatbookNative.storage.hydrate([
+      'theme', 'fontSize', 'fontFamily', 'installDismissed',
+    ]).then(() => {
+      const t = localStorage.getItem('theme');
+      if (t === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.querySelectorAll('.theme-btn').forEach(b => { b.textContent = '☀'; });
+      }
+      const fs = localStorage.getItem('fontSize');
+      if (fs) document.documentElement.style.setProperty('--font-size', fs);
+      const ff = localStorage.getItem('fontFamily');
+      if (ff === 'sans') document.documentElement.style.setProperty('--font-body', "'Poppins', sans-serif");
+      else if (ff === 'serif') document.documentElement.style.setProperty('--font-body', "'Playfair Display', serif");
+    }).catch((e) => {
+      console.warn('hydrate skipped:', e);
+    });
 
     const menuToggle = document.querySelector('.menu-toggle');
-    const circle = document.querySelector('.circle');
     const menuContainer = document.querySelector('.menu-mobile-container');
     const menuItems = document.querySelectorAll('.mobile-menu-list li');
     const body = document.body;
+
+    if (greatbookNative.isTauri) {
+      document.querySelectorAll<HTMLAnchorElement>('a[href="descargas.html"]').forEach((link) => {
+        link.textContent = 'Actualizaciones'
+      })
+    }
 
     let isMenuOpen = false;
 
@@ -43,29 +85,32 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function openMenu() {
         isMenuOpen = true;
-        circle.classList.add('expand');
+        const navMobile = document.querySelector('.nav-mobile');
+        if (navMobile && window.innerWidth <= 576) {
+            const rect = navMobile.getBoundingClientRect();
+            menuContainer.style.top = Math.max(rect.bottom + 8, 56) + 'px';
+        } else {
+            menuContainer.style.top = '';
+        }
         menuToggle.classList.add('active');
         menuToggle.setAttribute('aria-expanded', 'true');
         body.classList.add('menu-open');
         menuContainer.classList.add('active');
         hideFloats();
-        document.querySelectorAll('.mobile-menu-list li').forEach((li, index) => {
-            setTimeout(() => { li.classList.add('animate'); }, 150 + (index * 50));
-        });
+        menuItems.forEach((li) => li.classList.add('animate'));
     }
 
     function closeMenu() {
         isMenuOpen = false;
         menuToggle.classList.remove('active');
         menuToggle.setAttribute('aria-expanded', 'false');
-        circle.classList.remove('expand');
         body.classList.remove('menu-open');
         showFloats();
         document.querySelectorAll('.mobile-menu-list li').forEach((li) => { li.classList.remove('animate'); });
-        setTimeout(() => { if (!isMenuOpen) menuContainer.classList.remove('active'); }, 500);
+        menuContainer.classList.remove('active');
     }
 
-    if (menuToggle && circle) {
+    if (menuToggle && menuContainer) {
         menuToggle.addEventListener('click', (e) => { e.stopPropagation(); !isMenuOpen ? openMenu() : closeMenu(); });
         menuContainer.addEventListener('click', (e) => { if (e.target === menuContainer) closeMenu(); });
         menuItems.forEach(li => { li.querySelector('a').addEventListener('click', closeMenu); });
@@ -86,28 +131,28 @@ document.addEventListener('DOMContentLoaded', function() {
         if (fileName === 'chapter.html') {
             const params = new URLSearchParams(window.location.search);
             const id = params.get('id');
-            if (id) {
+            if (id && h2) {
                 const parts = id.split('_');
                 if (parts.length >= 2) {
                     const bookBaseId = normalizeId(parts[0] + '_' + parts[1]);
-                    localStorage.setItem('last_cap_' + bookBaseId, JSON.stringify({
+                    persist('last_cap_' + bookBaseId, JSON.stringify({
                         chapter: 'chapter.html?id=' + id,
                         title: title,
                         time: Date.now()
                     }));
-                    localStorage.setItem('read_' + normalizeId(id), '1');
+                    persist('read_' + normalizeId(id), '1');
                 }
             }
         } else {
             const parts = fileName.split('_');
             if (parts.length >= 2) {
                 const bookBaseId = normalizeId(parts[0] + "_" + parts[1]);
-                localStorage.setItem(`last_cap_${bookBaseId}`, JSON.stringify({
+                persist(`last_cap_${bookBaseId}`, JSON.stringify({
                     chapter: fileName,
                     title: title,
                     time: Date.now()
                 }));
-                localStorage.setItem(`read_${normalizeId(fileName)}`, '1');
+                persist(`read_${normalizeId(fileName)}`, '1');
             }
         }
     }
@@ -115,7 +160,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const bookTitleEl = document.querySelector('.book-info h1');
     if (bookTitleEl) {
         const bookId = normalizeId(fileName.replace('.html', ''));
-        localStorage.setItem(`book_${bookId}`, bookTitleEl.textContent.trim());
+        persist(`book_${bookId}`, bookTitleEl.textContent.trim());
     }
 
     const chapterListEl = document.querySelector('.chapter-menu .chapter-list');
@@ -134,8 +179,8 @@ document.addEventListener('DOMContentLoaded', function() {
     function toggleTheme() {
         const isDark = html.getAttribute('data-theme') === 'dark';
         html.setAttribute('data-theme', isDark ? '' : 'dark');
-        localStorage.setItem('theme', isDark ? '' : 'dark');
-        document.querySelectorAll('.theme-btn').forEach(b => { b.innerHTML = isDark ? '<span class="gb-icon gb-icon-sun"></span>' : '<span class="gb-icon gb-icon-moon"></span>'; });
+        persist('theme', isDark ? '' : 'dark');
+        document.querySelectorAll('.theme-btn').forEach(b => { b.textContent = isDark ? '☀' : '☾'; });
     }
 
     document.addEventListener('error', (e) => {
@@ -162,7 +207,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     document.getElementById('installClose').addEventListener('click', () => {
       installBanner.classList.remove('show');
-      localStorage.setItem('installDismissed', '1');
+      persist('installDismissed', '1');
     });
 
     const offlineBanner = document.createElement('div');
@@ -176,44 +221,6 @@ document.addEventListener('DOMContentLoaded', function() {
     window.addEventListener('offline', updateOnlineStatus);
     updateOnlineStatus();
 
-    const catalogSections = document.querySelectorAll('.catalog');
-    if (catalogSections.length) {
-        const searchInput = document.getElementById('searchInput');
-        const filterBtns = document.querySelectorAll('.filter-btn');
-        let activeFilter = 'all';
-
-        function filterCatalog() {
-            const term = searchInput ? searchInput.value.toLowerCase().trim() : '';
-            catalogSections.forEach(section => {
-                const books = section.querySelectorAll('.menu a');
-                let visibleCount = 0;
-                books.forEach(link => {
-                    const nameEl = link.querySelector('.nombre');
-                    const title = nameEl ? nameEl.textContent.toLowerCase() : '';
-                    const badgeEl = link.querySelector('.badge');
-                    const status = badgeEl ? badgeEl.textContent.trim().toLowerCase() : '';
-                    const matchesSearch = !term || title.includes(term);
-                    const matchesFilter = activeFilter === 'all' ||
-                        (activeFilter === 'progress' && status === 'en progreso') ||
-                        (activeFilter === 'paused' && status === 'pausado');
-                    const show = matchesSearch && matchesFilter;
-                    link.classList.toggle('hidden-book', !show);
-                    if (show) visibleCount++;
-                });
-                section.classList.toggle('hidden-section', visibleCount === 0);
-            });
-        }
-        if (searchInput) searchInput.addEventListener('input', filterCatalog);
-        filterBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                filterBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                activeFilter = btn.dataset.filter;
-                filterCatalog();
-            });
-        });
-    }
-
     if (isChapterPage) {
         const progressBar = document.createElement('div');
         progressBar.className = 'read-progress-bar';
@@ -224,6 +231,10 @@ document.addEventListener('DOMContentLoaded', function() {
             const id = new URLSearchParams(window.location.search).get('id');
             if (id) scrollId = normalizeId(id);
         }
+        await greatbookNative.storage.hydrate([
+            `scroll_${scrollId}`,
+            `read_${scrollId}`,
+        ])
 
         function updateProgress() {
             const scrollTop = window.scrollY;
@@ -248,7 +259,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const scrollTop = window.scrollY;
                 const docHeight = document.documentElement.scrollHeight - window.innerHeight;
                 const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-                localStorage.setItem('scroll_' + scrollId, pct.toString());
+                persist('scroll_' + scrollId, pct.toString());
             }, 2000);
         });
 
@@ -263,23 +274,26 @@ document.addEventListener('DOMContentLoaded', function() {
             if (e.key === 'ArrowLeft' && prevLink) { e.preventDefault(); prevLink.click(); }
             if (e.key === 'ArrowRight' && nextLink) { e.preventDefault(); nextLink.click(); }
         });
+    }
 
-        const savedSize = localStorage.getItem('fontSize');
-        if (savedSize) html.style.setProperty('--font-size', savedSize);
+    const savedSize = localStorage.getItem('fontSize');
+    if (savedSize) html.style.setProperty('--font-size', savedSize);
 
-        const savedFont = localStorage.getItem('fontFamily');
-        if (savedFont === 'sans') html.style.setProperty('--font-body', "'Poppins', sans-serif");
-        else if (savedFont === 'serif') html.style.setProperty('--font-body', "'Playfair Display', serif");
+    const savedFont = localStorage.getItem('fontFamily');
+    if (savedFont === 'sans') html.style.setProperty('--font-body', "'Poppins', sans-serif");
+    else if (savedFont === 'serif') html.style.setProperty('--font-body', "'Playfair Display', serif");
+
+    if (true) {
 
         const setBtn = document.createElement('button');
         setBtn.className = 'settings-toggle';
-        setBtn.innerHTML = '<span class="gb-icon gb-icon-gear"></span>';
+        setBtn.innerHTML = '<span aria-hidden="true">⚙</span>';
         setBtn.setAttribute('aria-label', 'Ajustes de lectura');
         body.appendChild(setBtn);
 
         const panel = document.createElement('div');
         panel.className = 'settings-panel';
-        panel.innerHTML = '<div class="settings-row"><span class="settings-label">Tamaño</span><button id="fontDec">A−</button><button id="fontInc">A+</button></div><div class="settings-row"><span class="settings-label">Fuente</span><button class="font-toggle-btn" data-font="serif">Serif</button><button class="font-toggle-btn active" data-font="sans">Sans</button></div><div class="settings-row"><span class="settings-label">Tema</span><button class="theme-btn settings-theme-btn">' + (html.getAttribute('data-theme') === 'dark' ? '<span class="gb-icon gb-icon-sun"></span>' : '<span class="gb-icon gb-icon-moon"></span>') + '</button></div>';
+        panel.innerHTML = '<div class="settings-row"><span class="settings-label">Tamaño</span><button id="fontDec">A−</button><button id="fontInc">A+</button></div><div class="settings-row"><span class="settings-label">Fuente</span><button class="font-toggle-btn" data-font="serif">Serif</button><button class="font-toggle-btn active" data-font="sans">Sans</button></div><div class="settings-row"><span class="settings-label">Tema</span><button class="theme-btn settings-theme-btn">' + (html.getAttribute('data-theme') === 'dark' ? '☀' : '☾') + '</button></div>';
         body.appendChild(panel);
 
         setBtn.addEventListener('click', (e) => { e.stopPropagation(); panel.classList.toggle('show'); });
@@ -294,7 +308,7 @@ document.addEventListener('DOMContentLoaded', function() {
         function applyFontSize() {
             const val = baseSizes[sizeIndex] + 'em';
             html.style.setProperty('--font-size', val);
-            localStorage.setItem('fontSize', val);
+            persist('fontSize', val);
         }
         document.getElementById('fontDec').addEventListener('click', () => {
             sizeIndex = Math.max(0, sizeIndex - 1);
@@ -317,7 +331,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 btn.classList.add('active');
                 const font = btn.dataset.font === 'serif' ? "'Playfair Display', serif" : "'Poppins', sans-serif";
                 html.style.setProperty('--font-body', font);
-                localStorage.setItem('fontFamily', btn.dataset.font);
+                persist('fontFamily', btn.dataset.font);
             });
         });
 
@@ -344,4 +358,10 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
   } catch(e) { console.error('UI:', e); }
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => { void initGreatbookUI(); });
+} else {
+  void initGreatbookUI();
+}

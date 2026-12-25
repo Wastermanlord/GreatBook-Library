@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nuevas Noticias | GreatBook</title>
     
+    <script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
     <link rel="stylesheet" href="style.css">
 
 
@@ -58,6 +59,18 @@
 
         <section class="news-list">
             <article class="news-item">
+                <h3>— v1.2.0 — Nueva base en Rust / Tauri, Modo Oscuro sin parpadeos y mejoras de lectura (24/Diciembre/2026) —</h3>
+                <p>GreatBook dio un salto técnico importante dejando atrás Electron para pasar a una base moderna en Rust (Tauri) + TypeScript, más ligera, rápida y estable en PC y Android.</p>
+                <ul class="news-list-inline">
+                    <li><strong>Cambio a Rust (Tauri):</strong> La app de escritorio y Android ahora corre sobre Rust en lugar de Electron, consumiendo mucha menos memoria y pesando una fracción del tamaño anterior.</li>
+                    <li><strong>Botón de ajustes en todos lados:</strong> El panel de configuración (<code>⚙</code> con Tamaño, Fuente Serif/Sans y Tema) ahora está disponible en todas las pantallas y capítulos, sin quedar bloqueado.</li>
+                    <li><strong>Menú móvil centrado:</strong> En teléfonos, el menú hamburguesa ahora aparece centrado en la barra superior y se despliega limpiamente sin tapar el botón de cierre.</li>
+                    <li><strong>Modo oscuro instantáneo y persistente:</strong> El tema oscuro se mantiene al navegar entre apartados y carga al instante sin destello blanco inicial, con mejor contraste en botones, filtros y navegación.</li>
+                    <li><strong>Continuar leyendo corregido:</strong> Los capítulos ahora guardan su título real (en lugar de mostrar <code>chapter.html</code>) y respetan las actualizaciones de contenido offline.</li>
+                    <li><strong>Privacidad y caché offline:</strong> Se añadió la página de Privacidad y mejoras en el Service Worker para cargar capítulos offline de forma más confiable.</li>
+                </ul>
+            </article>
+            <article class="news-item">
                 <h3>— v1.1.0 — Nuevas funciones Android (28/Julio/2026) —</h3>
                 <p>Actualización con nuevas funciones para la experiencia de lectura en Android.</p>
                 <ul class="news-list-inline">
@@ -65,7 +78,7 @@
                     <li><strong>Compartir capítulo:</strong> Nuevo botón de compartir en cada capítulo. Usa el sistema de compartir del celular o copia el link al portapapeles.</li>
                     <li><strong>Notificación de contenido:</strong> Cuando hay capítulos nuevos disponibles, se muestra un toast informativo al abrir la app.</li>
                     <li><strong>Banner de update:</strong> La página de descargas ahora también muestra el banner de actualización del APK.</li>
-                    <li><strong>Auto-update mejorado:</strong> El updater.js ahora descarga y cachea contenido actualizado usando el Filesystem de Capacitor.</li>
+                    <li><strong>Auto-update mejorado:</strong> El actualizador de contenido descarga y cachea capítulos actualizados.</li>
                 </ul>
             </article>
 
@@ -244,6 +257,6 @@
 <footer>
 <p>&copy; 2026 GreatBook Library. Todos los derechos reservados.</p>
 </footer>
-<script src="responsivo.js"></script>
+<script type="module" src="responsivo.ts"></script>
 </body>
 </html>

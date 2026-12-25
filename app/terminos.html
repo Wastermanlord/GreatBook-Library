@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
     <link rel="stylesheet" href="style.css">
 
     <title>Términos y Condiciones de Uso | GreatBook</title>
@@ -51,63 +52,70 @@
     </button>
 </nav>
 
-<main>
-        <section>
-         <article class="news-item">
-             <section class="terms">
-        <h2>Términos y Condiciones de Uso</h2>
-        <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:1rem;"><em>Última actualización: 23 de Julio de 2026</em></p>
+<main class="terms-page">
+    <article class="terms-card">
+        <header class="terms-header">
+            <p class="terms-eyebrow">Información importante</p>
+            <h2>Términos de uso</h2>
+            <p class="terms-updated">Última actualización: 23 de diciembre de 2026</p>
+        </header>
 
-        <p>Bienvenido a GreatBook Library. Al acceder, instalar o utilizar nuestro sitio web y aplicaciones, aceptas cumplir con los siguientes términos y condiciones. Si no estás de acuerdo con alguna parte, no utilices la plataforma.</p><br>
+        <p class="terms-intro">GreatBook es una biblioteca digital para leer obras literarias. Al usar el sitio o la aplicación, aceptas estas reglas sencillas.</p>
 
-        <h3>1. Uso del Contenido</h3>
-        <p>El contenido literario (novelas, fanfics, poesía y demás obras) se proporciona para lectura personal, entretenimiento y fines informativos. No está permitido copiar, reproducir, distribuir, modificar o comercializar dicho contenido sin autorización expresa del autor.</p>
-        <p><strong>Lectura offline:</strong> La plataforma está diseñada para funcionar sin conexión mediante caché local (PWA) y descarga de contenido. Esta copia técnica y temporal necesaria para la lectura offline está expresamente permitida. El contenido cacheado no debe extraerse ni distribuirse fuera de la aplicación.</p><br>
-
-        <h3>2. Contenido del Usuario</h3>
-        <p>Los usuarios pueden contribuir con contenido al sitio. Al hacerlo, garantizan que poseen los derechos necesarios sobre dicho contenido y otorgan a GreatBook Library una licencia no exclusiva para alojarlo, mostrarlo y distribuirlo dentro de la plataforma. El usuario conserva la propiedad intelectual de sus obras y puede solicitar su remoción en cualquier momento contactando al administrador.</p><br>
-
-        <h3>3. Privacidad y Datos</h3>
-        <p>GreatBook Library recopila y almacena localmente la siguiente información en tu dispositivo:</p>
-        <ul style="margin-left:1.5rem;margin-bottom:0.8rem;">
-            <li><strong>LocalStorage:</strong> Preferencias de tema (oscuro/claro), tamaño y tipo de fuente, progreso de lectura por capítulo, últimos capítulos visitados, libros leídos.</li>
-            <li><strong>Service Worker:</strong> Archivos cacheados para funcionamiento offline (capítulos, portadas, estilos).</li>
-            <li><strong>Google Fonts:</strong> Al cargar las fuentes tipográficas, Google puede registrar tu dirección IP (consulta la política de privacidad de Google).</li>
-        </ul>
-        <p>No recopilamos, almacenamos ni transmitimos datos personales a servidores externos (excepto las peticiones a Google Fonts y a GitHub para verificar actualizaciones). No usamos cookies de rastreo, analytics ni publicidad. Puedes borrar todos los datos locales en cualquier momento desde la configuración de tu navegador o sistema operativo.</p><br>
-
-        <h3>4. Uso Aceptable</h3>
-        <p>Está prohibido utilizar el sitio de manera que interfiera con su funcionamiento normal. Esto incluye el uso de software automatizado (bots, scrapers) para acceder al sitio, la realización de actividades que puedan dañar la integridad del mismo, y cualquier intento de extraer, descargar masivamente o redistribuir el contenido literario sin autorización.</p><br>
-        
-        <h3>5. Propiedad Intelectual</h3>
-        <p><strong>Obras literarias:</strong> Los derechos de autor de las novelas, fanfics, poemas y demás contenido literario pertenecen a sus respectivos autores. GreatBook Library actúa únicamente como plataforma de publicación y distribución.</p>
-        <p><strong>Código y plataforma:</strong> El código fuente, diseño, logotipos y tecnología de la plataforma son propiedad de GreatBook Library y están publicados bajo licencia MIT (código abierto).</p>
-        <p>No se permite el uso no autorizado de marcas, logotipos u otros materiales protegidos.</p><br>
-
-        <h3>6. Enlaces a Redes Sociales</h3>
-        <p>El sitio puede contener enlaces a redes sociales y perfiles de los autores. Estos enlaces se proporcionan para apoyar el reconocimiento de los autores y dar visibilidad a su trabajo. GreatBook Library no se responsabiliza por el contenido de sitios externos.</p><br>
-
-        <h3>7. Descargo de Responsabilidad</h3>
-        <p>El servicio se proporciona "tal cual", sin garantías de disponibilidad continua, ausencia de errores o corrección del contenido. GreatBook Library no se responsabiliza por:</p>
-        <ul style="margin-left:1.5rem;margin-bottom:0.8rem;">
-            <li>Pérdida de progreso de lectura o datos locales almacenados en el dispositivo.</li>
-            <li>Daños o perjuicios derivados del uso de la plataforma.</li>
-            <li>Errores, omisiones o desactualizaciones en el contenido literario.</li>
-            <li>Problemas de funcionamiento causados por actualizaciones del navegador, sistema operativo o cambios en la infraestructura de terceros (GitHub, Netlify, Google Fonts).</li>
-        </ul>
-        <p>El uso de la plataforma es bajo tu propio riesgo.</p><br>
-
-        <h3>8. Modificaciones de Términos</h3>
-        <p>GreatBook Library se reserva el derecho de modificar estos términos y condiciones. Los cambios se publicarán en esta página con al menos <strong>15 días de anticipación</strong> antes de entrar en vigencia, junto con un aviso en la sección de Noticias. El uso continuado de la plataforma después de ese período constituye la aceptación de los nuevos términos. Se recomienda revisar periódicamente esta página.</p><br>
-              </section>
-         </article>
+        <section class="terms-section">
+            <h3>1. Uso de las obras</h3>
+            <p>Las novelas, fanfics, poemas y demás textos son para lectura personal. No los copies, modifiques, vendas ni redistribuyas sin permiso del autor.</p>
+            <p>La descarga automática que permite leer sin conexión forma parte del funcionamiento normal de la aplicación. No extraigas ni compartas esas copias fuera de GreatBook.</p>
         </section>
+
+        <section class="terms-section">
+            <h3>2. Datos y privacidad</h3>
+            <p>GreatBook guarda en tu dispositivo tus preferencias y tu progreso de lectura. También puede guardar capítulos, portadas y estilos para funcionar sin conexión. Consulta el <a href="privacidad.html">Aviso de privacidad</a> para conocer los detalles.</p>
+            <ul class="terms-list">
+                <li>No usamos publicidad, analítica ni cookies de rastreo.</li>
+                <li>Las fuentes pueden cargarse desde Google Fonts.</li>
+                <li>Las actualizaciones y el contenido nuevo pueden consultarse desde GitHub.</li>
+            </ul>
+            <p>Puedes borrar estos datos desde la configuración del navegador o del sistema operativo.</p>
+        </section>
+
+        <section class="terms-section">
+            <h3>3. Uso responsable</h3>
+            <p>No uses bots, scrapers ni herramientas que saturen el servicio. Tampoco descargues masivamente, redistribuyas o intentes dañar la plataforma.</p>
+        </section>
+
+        <section class="terms-section">
+            <h3>4. Derechos de autor</h3>
+            <p>Las obras publicadas en GreatBook pertenecen a sus respectivos autores o titulares de derechos. Puedes leerlas dentro de la plataforma y conservar la copia técnica necesaria para leer sin conexión.</p>
+            <p>No puedes copiar, modificar, vender, redistribuir o publicar las obras en otro sitio sin autorización del titular de los derechos. El nombre, logotipo y diseño de GreatBook tampoco pueden usarse para presentar otro proyecto como si fuera esta plataforma.</p>
+        </section>
+
+        <section class="terms-section">
+            <h3>5. Enlaces y servicios externos</h3>
+            <p>Algunas páginas pueden enlazar a redes sociales, perfiles de autores, GitHub, Google Fonts u otros servicios. Esos sitios tienen sus propias reglas y políticas de privacidad.</p>
+        </section>
+
+        <section class="terms-section">
+            <h3>6. Disponibilidad del servicio</h3>
+            <p>Intentamos mantener GreatBook disponible y actualizado, pero no podemos garantizar que funcione siempre sin interrupciones. El progreso y los datos locales dependen de tu dispositivo.</p>
+        </section>
+
+        <section class="terms-section">
+            <h3>7. Cambios</h3>
+            <p>Podemos actualizar estos términos cuando sea necesario. Publicaremos la nueva versión en esta página y, cuando corresponda, lo anunciaremos en Noticias.</p>
+        </section>
+
+        <aside class="terms-note">
+            <strong>Antes de compartir una obra</strong>
+            <span>Verifica que tienes autorización del autor o del titular de los derechos.</span>
+        </aside>
+    </article>
 </main>
 
 <footer>
 <p>&copy; 2026 GreatBook Library. Todos los derechos reservados.</p>
 </footer>
-<script src="responsivo.js"></script>
+<script type="module" src="responsivo.ts"></script>
 </body>
 
 </html>

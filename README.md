@@ -1,7 +1,7 @@
 # GreatBook Library
 
 App multiplataforma para publicación y lectura de novelas, fanfics y poesía.  
-Web + Escritorio (Windows/Linux) + PWA Android.
+Web + Tauri para escritorio y Android.
 
 ---
 
@@ -20,8 +20,8 @@ Actualmente incluye obras como *SNV: Duel of Legends*, *Spider-Man: Golden*, *Du
 
 Funciona en cualquier navegador. Además, es instalable como PWA — en Android se puede agregar a la pantalla de inicio y toda la biblioteca se descarga automáticamente para leer sin internet.
 
-### App de escritorio
-Disponible para **Linux** (AppImage) y **Windows** (Instalador NSIS + Portable).
+### App de escritorio y Android
+La aplicación se empaqueta con **Tauri v2** y Rust. La distribución prevista es un ejecutable portable para Windows y un APK para Android.
 
 Descargas directas desde la [página de descargas](https://greatbooklibrary.netlify.app/descargas.html) o desde [GitHub Releases](https://github.com/Wastermanlord/GreatBook-Library/releases).
 
@@ -51,13 +51,11 @@ Descargas directas desde la [página de descargas](https://greatbooklibrary.netl
 - **Página offline personalizada:** Vista cuando no hay conexión.
 - **Banner sin conexión:** Aviso visual al perder internet.
 
-### App de escritorio (Electron)
-- **Auto-updater:** Verifica e instala nuevas versiones desde GitHub con un clic.
-- **Auto-update de contenido:** Descarga automática de nuevos capítulos sin reinstalar la app.
-- **Tray icon:** Minimiza a la bandeja del sistema al cerrar.
-- **Ventana persistente:** Recuerda tamaño y posición entre sesiones.
-- **Instancia única:** No se abre múltiples ventanas.
-- **Seguridad CSP:** Cabeceras de seguridad.
+### App nativa (Tauri)
+- **Contenido offline:** Guarda capítulos y preferencias en el dispositivo.
+- **Actualización de contenido:** Puede comprobar capítulos nuevos sin reinstalar la app.
+- **Frontend compartido:** La misma interfaz funciona en web, Windows y Android.
+- **Seguridad CSP:** La aplicación usa una política de contenido restringida.
 
 ### Interfaz
 - **Menú responsive:** Menú desktop + menú móvil circular con animación de expansión.
@@ -76,7 +74,7 @@ Descargas directas desde la [página de descargas](https://greatbooklibrary.netl
 
 ## Actualizaciones automáticas
 
-**App de escritorio:** Al abrir la app, verifica si hay una versión más nueva en GitHub. Si la hay, puedes descargar e instalar la actualización con un clic. El progreso de descarga se muestra en la interfaz.
+**App nativa:** El sistema de actualización de la aplicación se integrará según el formato de distribución de Windows y Android.
 
 **Contenido (capítulos):** La app descarga automáticamente los nuevos capítulos y cambios desde GitHub al iniciar, sin necesidad de reinstalar la app. Usa un sistema de versionado basado en `content-version.json`.
 

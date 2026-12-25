@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="style.css">
+  <script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+    <link rel="stylesheet" href="style.css">
   <title>GreatBook Library - Descargas</title>
   <link rel="icon" type="image/png" href="logo.png">
   <style>
@@ -177,6 +178,26 @@
       cursor: not-allowed;
       transform: none;
     }
+    .native-update-card {
+      width: 100%;
+      padding: 18px;
+      border-radius: 16px;
+      background: var(--background-color);
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+    .native-update-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .update-action {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
     .spinner {
       width: 28px;
       height: 28px;
@@ -297,136 +318,8 @@
     </div>
   </div>
 
-  <script src="updater.js"></script>
-  <script>
-  // APK update notification for Android
-  window.addEventListener('apk-update-available', function(e) {
-      var v = e.detail.version;
-      var url = e.detail.url;
-      var banner = document.createElement('div');
-      banner.style.cssText = 'position:fixed;top:0;left:0;right:0;background:var(--accent-color);color:var(--primary-color);padding:12px 20px;text-align:center;z-index:9999;font-weight:600;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;';
-      banner.innerHTML = '<span>Nueva versión disponible: v' + v + '</span>' +
-          '<a href="' + url + '" style="color:var(--primary-color);text-decoration:underline;font-weight:700;" target="_blank">Descargar APK</a>' +
-          '<button onclick="this.parentElement.remove()" style="background:none;border:none;color:var(--primary-color);cursor:pointer;font-size:1.2rem;padding:0 4px;">&times;</button>';
-      document.body.appendChild(banner);
-  });
-  </script>
-  <script src="responsivo.js"></script>
-  <script>
-    const isDesktopApp = !!window.electronAPI
-    const versionDisplay = document.getElementById('versionDisplay')
-    const platformDisplay = document.getElementById('platformDisplay')
-    const statusArea = document.getElementById('statusArea')
-    const grid = document.getElementById('downloadsGrid')
-    const updateBox = document.getElementById('updateBox')
-    const versionChip = document.getElementById('versionChip')
-
-    function detectBrowserOS() {
-      const ua = navigator.userAgent
-      if (/Android/i.test(ua)) return 'android'
-      if (/Windows/i.test(ua)) return 'windows'
-      if (/Linux/i.test(ua)) return 'linux'
-      return ''
-    }
-
-    function highlightCard(platform) {
-      grid.querySelectorAll('.dl-card').forEach(card => {
-        const badge = card.querySelector('.current-badge')
-        if (card.dataset.platform === platform) {
-          card.classList.add('current')
-          badge.style.display = 'inline-block'
-        }
-      })
-    }
-
-    if (isDesktopApp) {
-      versionDisplay.textContent = 'v' + window.electronAPI.getVersion()
-      const p = window.electronAPI.platform
-      platformDisplay.textContent = 'Estás en ' + (p === 'win32' ? 'Windows' : 'Linux')
-      highlightCard(p)
-
-      function renderUpdateUI(inner) {
-        statusArea.innerHTML = inner + '<button class="btn" onclick="checkForUpdates()" style="margin-top:12px">Buscar actualizaciones</button>'
-      }
-
-      window.electronAPI.onUpdateStatus((status) => {
-        switch (status) {
-          case 'checking':
-            renderUpdateUI('<div class="spinner"></div><p class="status-text">Buscando actualizaciones...</p>')
-            break
-          case 'not-available':
-            renderUpdateUI('<p class="status-text">Tienes la versión más reciente</p><p class="status-sub">GreatBook Library v' + window.electronAPI.getVersion() + '</p>')
-            break
-          case 'available':
-            renderUpdateUI('<p class="status-text">Nueva versión disponible</p><button class="btn" onclick="downloadUpdate()" style="margin-right:8px">Descargar actualización</button>')
-            break
-          case 'downloaded':
-            renderUpdateUI('<p class="status-text">Actualización lista</p><p class="status-sub">Se instalará al cerrar la app</p><button class="btn" onclick="installNow()" style="margin-right:8px">Instalar ahora</button>')
-            break
-          default:
-            renderUpdateUI('<p class="status-text">Presiona "Buscar actualizaciones" para verificar</p>')
-        }
-      })
-
-      renderUpdateUI('<p class="status-text">Presiona "Buscar actualizaciones" para verificar</p>')
-
-      window.electronAPI.onUpdateInfo((info) => {
-        const p = statusArea.querySelector('.status-sub')
-        if (p) p.textContent = 'v' + info.version
-      })
-
-      window.electronAPI.onDownloadProgress((progress) => {
-        const pct = Math.round(progress.percent)
-        statusArea.innerHTML = '<p class="status-text">Descargando actualización...</p><div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div><p class="status-sub">' + pct + '%</p>'
-      })
-
-      window.electronAPI.onUpdateError((msg) => {
-        statusArea.innerHTML = '<p class="status-text" style="color:var(--accent-color)">Error al buscar</p><p class="status-sub">' + msg + '</p><button class="btn" onclick="checkForUpdates()" style="margin-top:12px">Reintentar</button>'
-      })
-    } else {
-      versionChip.style.display = 'none'
-      updateBox.style.display = 'none'
-      const detected = detectBrowserOS()
-      const names = { linux: 'Linux', windows: 'Windows', android: 'Android' }
-      platformDisplay.textContent = detected ? 'Detectamos ' + (names[detected] || detected) : ''
-      highlightCard(detected)
-    }
-
-    if (!isDesktopApp) {
-      fetch('https://api.github.com/repos/Wastermanlord/GreatBook-Library/releases/latest')
-        .then(r => r.json())
-        .then(release => {
-          if (!release.tag_name) return
-          const version = release.tag_name.replace(/^v/i, '')
-          versionDisplay.textContent = release.tag_name
-
-          const linuxAsset = release.assets.find(a => a.name.includes('AppImage'))
-          const windowsAsset = release.assets.find(a => a.name.includes('Setup') && a.name.endsWith('.exe'))
-          const apkAsset = release.assets.find(a => a.name.endsWith('.apk'))
-
-          grid.querySelectorAll('.dl-card').forEach(card => {
-            const btn = card.querySelector('.dl-btn')
-            const platform = card.dataset.platform
-            if (platform === 'linux' && linuxAsset) {
-              btn.href = linuxAsset.browser_download_url
-              btn.innerHTML = 'AppImage &bull; V' + version
-            }
-            if (platform === 'windows' && windowsAsset) {
-              btn.href = windowsAsset.browser_download_url
-              btn.innerHTML = '.exe &bull; V' + version
-            }
-            if (platform === 'android' && apkAsset) {
-              btn.href = apkAsset.browser_download_url
-              btn.innerHTML = 'APK &bull; V' + version
-            }
-          })
-        })
-        .catch(() => {})
-    }
-
-    function checkForUpdates() { if (window.electronAPI) window.electronAPI.checkUpdate() }
-    function downloadUpdate() { if (window.electronAPI) window.electronAPI.downloadUpdate() }
-    function installNow() { if (window.electronAPI) window.electronAPI.installUpdate() }
-  </script>
+  <script type="module" src="updater.ts"></script>
+  <script type="module" src="responsivo.ts"></script>
+  <script type="module" src="downloads.ts"></script>
 </body>
 </html>

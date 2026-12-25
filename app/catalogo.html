@@ -6,6 +6,7 @@
     <title>GreatBook Library - Catálogo</title>
     <link rel="icon" type="image/png" href="logo.png">
 
+    <script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
     <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -132,6 +133,45 @@
     <footer>
         <p>&copy; 2026 GreatBook Library. Todos los derechos reservados.</p>
     </footer>
-    <script src="responsivo.js"></script>
+    <script type="module" src="responsivo.ts"></script>
+    <script type="module" src="catalogo.ts"></script>
+    <script>
+    // Filtro autónomo del catálogo: no depende de la inicialización general.
+    (() => {
+        const input = document.getElementById('searchInput');
+        const buttons = [...document.querySelectorAll('.filter-btn')];
+        const sections = [...document.querySelectorAll('.catalog')];
+        const normalize = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        let active = 'all';
+
+        const apply = () => {
+            const term = normalize(input?.value || '');
+            sections.forEach((section) => {
+                let visible = 0;
+                section.querySelectorAll('.menu > a').forEach((book) => {
+                    const title = normalize(book.querySelector('.nombre')?.textContent || '');
+                    const status = normalize(book.querySelector('.badge')?.textContent || '');
+                    const matches = (!term || title.includes(term)) &&
+                        (active === 'all' || (active === 'progress' && status === 'en progreso') ||
+                         (active === 'paused' && status === 'pausado'));
+                    book.hidden = !matches;
+                    book.classList.toggle('hidden-book', !matches);
+                    if (matches) visible++;
+                });
+                section.hidden = visible === 0;
+                section.classList.toggle('hidden-section', visible === 0);
+            });
+        };
+
+        input?.addEventListener('input', apply);
+        input?.addEventListener('search', apply);
+        buttons.forEach((button) => button.addEventListener('click', () => {
+            active = button.dataset.filter || 'all';
+            buttons.forEach((item) => item.classList.toggle('active', item === button));
+            apply();
+        }));
+        apply();
+    })();
+    </script>
 </body>
 </html>
