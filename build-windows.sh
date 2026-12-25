@@ -32,6 +32,6 @@ if [[ ! -f "$SOURCE" ]]; then
   exit 1
 fi
 
-DEST="$ROOT_DIR/GreatBook-Library-Windows.exe"
+DEST="$ROOT_DIR/GreatBook-Library-Windows-Portable.exe"
 cp -- "$SOURCE" "$DEST"
-echo "[3/3] Ejecutable portable creado: $DEST"
+echo "[3/3] Ejecutable portable creado en la raíz: $DEST"
