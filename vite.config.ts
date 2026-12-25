@@ -14,7 +14,7 @@ function copyStaticAssets() {
     name: 'copy-static-assets',
     closeBundle() {
       const outDir = path.resolve(__dirname, 'dist');
-      for (const entry of ['content', 'poster', 'capitulos', 'sw.js', 'manifest.json', 'robots.txt', 'sitemap.xml', 'logo.png']) {
+      for (const entry of ['content', 'sw.js', 'manifest.json', 'robots.txt', 'sitemap.xml', 'logo.png']) {
         const src = path.resolve(appRoot, entry);
         const dest = path.resolve(outDir, entry);
         if (fs.existsSync(src)) {

@@ -20,7 +20,7 @@ const persist = (key: string, value: string): void => {
 }
 
 try {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js')
+  if (!greatbookNative.isTauri && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js')
 } catch {}
 
 let deferredPrompt = null
@@ -236,13 +236,17 @@ async function initGreatbookUI() {
             `read_${scrollId}`,
         ])
 
+        let progressRaf = 0;
         function updateProgress() {
+            progressRaf = 0;
             const scrollTop = window.scrollY;
             const docHeight = document.documentElement.scrollHeight - window.innerHeight;
             const pct = docHeight > 0 ? Math.min((scrollTop / docHeight) * 100, 100) : 0;
             progressBar.style.width = pct + '%';
         }
-        window.addEventListener('scroll', updateProgress);
+        window.addEventListener('scroll', () => {
+            if (!progressRaf) progressRaf = requestAnimationFrame(updateProgress);
+        }, { passive: true });
         updateProgress();
 
         const savedPct = localStorage.getItem('scroll_' + scrollId);
@@ -261,7 +265,7 @@ async function initGreatbookUI() {
                 const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
                 persist('scroll_' + scrollId, pct.toString());
             }, 2000);
-        });
+        }, { passive: true });
 
         const navLinks = document.querySelectorAll('.chapter-nav-link');
         let prevLink = null, nextLink = null;
