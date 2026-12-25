@@ -11,7 +11,7 @@ export const platform = {
   async getInfo(): Promise<AppInfo> {
     if (this.isTauri) return invoke<AppInfo>('get_app_info')
     return {
-      version: '1.1.0',
+      version: '1.2.0',
       platform: this.isAndroid ? 'android' : this.isWindows ? 'windows' : 'web',
     }
   },

@@ -49,6 +49,12 @@
       background: var(--primary-color);
       animation: pulse-dot 2s infinite;
     }
+    [data-theme="dark"] .version-chip {
+      color: #111318;
+    }
+    [data-theme="dark"] .version-chip .dot {
+      background: #111318;
+    }
     @keyframes pulse-dot {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.4; }

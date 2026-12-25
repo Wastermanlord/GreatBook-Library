@@ -11,7 +11,7 @@ async function checkApkUpdate(): Promise<void> {
 
   try {
     const appInfo = await greatbookNative.getAppInfo()
-    const currentVersion = appInfo?.version || '1.1.0'
+    const currentVersion = appInfo?.version || '1.2.0'
     const release = await greatbookNative.updates.latest()
     if (!release) return
     const latestVersion = release.tag_name?.replace(/^v/i, '')
