@@ -56,6 +56,7 @@
                     <button class="filter-btn active" data-filter="all">Todos</button>
                     <button class="filter-btn" data-filter="progress">En progreso</button>
                     <button class="filter-btn" data-filter="paused">Pausado</button>
+                    <button class="filter-btn" data-filter="finished">Finalizado</button>
                 </div>
             </div>
             <section class="catalog" data-category="originales">
@@ -72,14 +73,25 @@
                         </div>
                         </div>
                     </a>
-                    <a href="original_0002.html">
+                    <a href="original_0003.html">
                         <div class="libro">
-                            <img src="poster/5.jpg" alt="Portada de Stellaris" loading="lazy">
+                            <img src="poster/el_ultimo_apto_llegue_despues_del_fi_pmj4.jpg" alt="Portada de El Último Apto: Llegué Después del Fin" loading="lazy">
                         <div class="libro-info">
-                            <div class="nombre">Stellaris</div>
-                            <div class="badge badge-paused">Pausado</div>
-                            <div class="dato">Sci-Fi</div>
-                            <div class="dato">2024</div>
+                            <div class="nombre">El Último Apto: Llegué Después del Fin</div>
+                            <div class="badge badge-progress">En progreso</div>
+                            <div class="dato">Fantasia</div>
+                            <div class="dato">2026</div>
+                        </div>
+                        </div>
+                    </a>
+                    <a href="original_0004.html">
+                        <div class="libro">
+                            <img src="poster/villana_perfecto_entonces_yo_decido__suji.jpg" alt="Portada de ¿Villana? Perfecto… Entonces Yo Decido el Final" loading="lazy">
+                        <div class="libro-info">
+                            <div class="nombre">¿Villana? Perfecto… Entonces Yo Decido el Final</div>
+                            <div class="badge badge-progress">En progreso</div>
+                            <div class="dato">Fantasia</div>
+                            <div class="dato">2026</div>
                         </div>
                         </div>
                     </a>
@@ -88,17 +100,6 @@
             <section class="catalog" data-category="fanfic">
                 <h3>FAN-FIC</h3>
                 <div class="menu">
-                    <a href="fanfic_0001.html">
-                        <div class="libro">
-                            <img src="poster/3.png" alt="Portada de SNV: Duel of Legends" loading="lazy">
-                        <div class="libro-info">
-                            <div class="nombre">SNV: Duel of Legends</div>
-                            <div class="badge badge-progress">En progreso</div>
-                            <div class="dato">Acción</div>
-                            <div class="dato">2023</div>
-                        </div>
-                        </div>
-                    </a>
                     <a href="fanfic_0002.html">
                         <div class="libro">
                             <img src="poster/1.png" alt="Portada de Spider-Man: Golden" loading="lazy">
@@ -106,6 +107,17 @@
                             <div class="nombre">Spider-Man: Golden</div>
                             <div class="badge badge-paused">Pausado</div>
                             <div class="dato">Aventura</div>
+                            <div class="dato">2023</div>
+                        </div>
+                        </div>
+                    </a>
+                    <a href="fanfic_0001.html">
+                        <div class="libro">
+                            <img src="poster/3.png" alt="Portada de SNV: Duel of Legends" loading="lazy">
+                        <div class="libro-info">
+                            <div class="nombre">SNV: Duel of Legends</div>
+                            <div class="badge badge-paused">Pausado</div>
+                            <div class="dato">Acción, Fantasía</div>
                             <div class="dato">2023</div>
                         </div>
                         </div>
@@ -153,7 +165,8 @@
                     const status = normalize(book.querySelector('.badge')?.textContent || '');
                     const matches = (!term || title.includes(term)) &&
                         (active === 'all' || (active === 'progress' && status === 'en progreso') ||
-                         (active === 'paused' && status === 'pausado'));
+                         (active === 'paused' && status === 'pausado') ||
+                         (active === 'finished' && status === 'finalizado'));
                     book.hidden = !matches;
                     book.classList.toggle('hidden-book', !matches);
                     if (matches) visible++;

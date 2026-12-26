@@ -1,6 +1,6 @@
 {
   "name": "greatbook-library-tauri",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "type": "module",
   "description": "GreatBook Library - Tauri",
@@ -8,6 +8,7 @@
     "vite": "vite --host localhost",
     "build:web": "vite build",
     "convert-chapters": "node --experimental-strip-types convert-chapters.ts",
+    "autor": "node --experimental-strip-types tools/server.ts",
     "tauri": "tauri",
     "dev": "tauri dev --config rust/tauri.conf.json",
     "build": "tauri build --config rust/tauri.conf.json --no-bundle"

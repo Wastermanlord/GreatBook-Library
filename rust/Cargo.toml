@@ -1,6 +1,6 @@
 [package]
 name = "greatbook_library"
-version = "1.2.0"
+version = "1.2.1"
 description = "GreatBook Library"
 authors = ["Wastermanlord"]
 edition = "2021"

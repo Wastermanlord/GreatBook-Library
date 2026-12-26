@@ -114,6 +114,10 @@
     background: #f7b563;
 }
 
+.badge-finished {
+    background: #93c5fd;
+}
+
 .book-details-container {
     display: grid;
     grid-template-columns: 1fr 1fr;

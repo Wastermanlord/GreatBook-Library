@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "GreatBook Library",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "identifier": "com.astral.greatbook",
   "build": {
     "beforeDevCommand": "npm run vite",
@@ -12,7 +12,9 @@
   "bundle": {
     "active": false,
     "targets": "all",
-    "icon": ["../app/logo.png"]
+    "icon": [
+      "../app/logo.png"
+    ]
   },
   "app": {
     "withGlobalTauri": true,

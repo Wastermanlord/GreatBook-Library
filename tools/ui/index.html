@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GreatBook — Estudio de Autor</title>
+  <link rel="stylesheet" href="/studio.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/logo.png" alt="GreatBook" class="brand-logo">
+      <span class="brand-title">GreatBook</span>
+      <span class="brand-tag">Estudio de Autor</span>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Herramientas">
+      <button type="button" class="nav-tab active" data-tab="books" id="tabBtnBooks"></button>
+      <button type="button" class="nav-tab" data-tab="chapters" id="tabBtnChapters"></button>
+      <button type="button" class="nav-tab" data-tab="library" id="tabBtnLibrary"></button>
+      <button type="button" class="nav-tab" data-tab="publish" id="tabBtnPublish"></button>
+    </nav>
+
+    <div class="topbar-actions">
+      <span class="version-pill" id="versionPill">Cargando...</span>
+      <button type="button" class="btn btn-secondary btn-sm" id="syncAllBtn"></button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- TAB 1: GESTOR DE OBRAS -->
+    <section class="view-panel" id="panelBooks">
+      <div class="split-layout">
+        <aside class="sidebar-card">
+          <button type="button" class="btn btn-primary" id="newBookBtn"></button>
+          <div class="search-box" style="width:100%;" id="bookSidebarSearchWrap">
+            <input class="input" id="bookSidebarSearch" type="search" placeholder="Filtrar obras...">
+          </div>
+          <div class="sidebar-list" id="booksSidebarList"></div>
+        </aside>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h1 class="panel-title" id="bookFormHeading">Nueva obra</h1>
+              <p class="panel-subtitle" id="bookFormSub">Sube portada (o pega con Ctrl+V) y edita metadatos; el catálogo y las rutas se actualizan solos.</p>
+            </div>
+            <div class="header-pills">
+              <span class="dirty-pill" id="bookDirtyPill" hidden>Sin guardar</span>
+              <span class="status-pill" id="bookFormTarget">Nueva ficha</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="goToBookChaptersBtn" hidden></button>
+            </div>
+          </div>
+
+          <form id="bookForm" class="book-form-grid">
+            <div class="cover-column">
+              <label class="cover-dropzone" id="coverDropzone">
+                <input type="file" id="coverFileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" class="sr-only">
+                <img id="coverPreviewImg" alt="Vista previa de portada" hidden>
+                <div id="coverEmptyState"></div>
+                <div class="cover-overlay" id="coverOverlayText"></div>
+              </label>
+              <span class="cover-meta-hint" id="coverMetaHint">PNG, JPG o WebP &middot; 2:3 recomendado</span>
+            </div>
+
+            <div class="fields-grid">
+              <div class="field full">
+                <label for="bookTitleInput">Título de la obra</label>
+                <input class="input" id="bookTitleInput" type="text" required placeholder="Ej. Crónicas del Alba">
+              </div>
+
+              <div class="field">
+                <span class="field-label">Categoría</span>
+                <div class="pill-group" id="bookCategoryGroup" role="radiogroup" aria-label="Categoría">
+                  <button type="button" class="pill-option active" data-category="originales">Originales</button>
+                  <button type="button" class="pill-option" data-category="fanfic">Fanfic</button>
+                  <button type="button" class="pill-option" data-category="poesia">Poesía</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <span class="field-label">Estado de publicación</span>
+                <div class="pill-group" id="bookStatusGroup" role="radiogroup" aria-label="Estado">
+                  <button type="button" class="pill-option active" data-status="En progreso"><span class="status-dot dot-progress"></span>En progreso</button>
+                  <button type="button" class="pill-option" data-status="Pausado"><span class="status-dot dot-paused"></span>Pausado</button>
+                  <button type="button" class="pill-option" data-status="Finalizado"><span class="status-dot dot-finished"></span>Finalizado</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="bookGenreInput">Género</label>
+                <input class="input" id="bookGenreInput" type="text" required placeholder="Ej. Fantasía, Romance">
+              </div>
+
+              <div class="field">
+                <label for="bookYearInput">Año</label>
+                <input class="input" id="bookYearInput" type="text" required placeholder="2026">
+              </div>
+
+              <div class="field">
+                <label for="bookAuthorInput">Autor</label>
+                <input class="input" id="bookAuthorInput" type="text" required placeholder="Javi Star">
+              </div>
+
+              <div class="field">
+                <label for="bookPublisherInput">Editorial / Nota</label>
+                <input class="input" id="bookPublisherInput" type="text" required placeholder="GreatBook-Editorial">
+              </div>
+
+              <div class="field full">
+                <label for="bookSynopsisInput">Sinopsis</label>
+                <textarea class="textarea" id="bookSynopsisInput" required placeholder="Escribe aquí la sinopsis de la obra. Los saltos de línea se conservarán en la ficha del libro."></textarea>
+              </div>
+            </div>
+
+            <div class="form-footer full" style="grid-column: 1 / -1;">
+              <span class="mono-hint" id="bookFileHint">Se creará automáticamente en app/ según la categoría</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-danger btn-sm" id="deleteBookFromFormBtn" hidden></button>
+                <button type="button" class="btn btn-ghost btn-sm" id="resetBookBtn">Limpiar</button>
+                <button type="submit" class="btn btn-primary" id="saveBookBtn"></button>
+              </div>
+            </div>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <!-- TAB 2: EDITOR DE CAPITULOS -->
+    <section class="view-panel" id="panelChapters" hidden>
+      <div class="split-layout">
+        <aside class="sidebar-card">
+          <div class="field">
+            <span class="field-label">Obra seleccionada</span>
+            <div class="book-picker" id="chapterBookPicker">
+              <button type="button" class="book-picker-trigger" id="chapterBookTrigger" aria-expanded="false">
+                <span class="book-picker-current" id="chapterBookCurrent"></span>
+                <span class="book-picker-chevron" id="chapterBookChevron"></span>
+              </button>
+              <div class="book-picker-menu" id="chapterBookMenu" hidden></div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="newChapterBtn"></button>
+          <div class="sidebar-list" id="chaptersSidebarList"></div>
+        </aside>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <div style="flex:1; min-width:0;">
+              <h1 class="panel-title" id="chapterFormHeading">Nuevo capítulo</h1>
+              <p class="panel-subtitle">Arrastra capítulos en la lista lateral para reordenar; la relación Anterior / Siguiente se actualiza sola.</p>
+            </div>
+            <div class="header-pills">
+              <span class="dirty-pill" id="chapterDirtyPill" hidden>Sin guardar</span>
+              <span class="mono-hint" id="chapterIdHint">Automático</span>
+            </div>
+          </div>
+
+          <form id="chapterForm">
+            <div class="editor-topbar">
+              <div class="field" style="flex:1; min-width:240px;">
+                <label for="chapterTitleInput" class="sr-only">Título del capítulo</label>
+                <input class="input" id="chapterTitleInput" type="text" required placeholder="Título del capítulo (ej. Capítulo 6: El umbral)">
+              </div>
+
+              <label class="toggle-label" id="comingSoonWrap">
+                <input type="checkbox" id="comingSoonCheckbox">
+                <span>Próximamente</span>
+              </label>
+
+              <div class="segmented" id="editorModeSwitch">
+                <button type="button" class="active" data-mode="write">Escribir</button>
+                <button type="button" data-mode="split">Dividida</button>
+                <button type="button" data-mode="preview">Vista previa</button>
+              </div>
+            </div>
+
+            <div class="link-ribbon" id="chapterLinkRibbon"></div>
+
+            <div class="draft-banner" id="draftRestoreBanner" hidden>
+              <span>Existe un borrador local más reciente de este capítulo.</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-ghost btn-sm" id="discardLocalDraftBtn">Descartar</button>
+                <button type="button" class="btn btn-primary btn-sm" id="applyLocalDraftBtn">Restaurar</button>
+              </div>
+            </div>
+
+            <div id="comingSoonNotice" class="soon-placeholder" hidden>
+              Este elemento aparecerá en el índice de la obra marcado como <strong>Próximamente</strong>. Cuando tengas el texto listo, desmarca <strong>Próximamente</strong> y publícalo directamente.
+            </div>
+
+            <div class="editor-shell" id="chapterEditorShell">
+              <div class="format-bar" id="chapterFormatBar">
+                <div class="format-actions">
+                  <button type="button" class="format-btn" id="fmtBoldBtn" title="Negrita (Ctrl+B)"></button>
+                  <button type="button" class="format-btn" id="fmtItalicBtn" title="Cursiva (Ctrl+I)"></button>
+                  <button type="button" class="format-btn" id="fmtBreakBtn" title="Separador de escena (***)"></button>
+                  <span class="format-divider"></span>
+                  <button type="button" class="format-btn" id="fmtCleanBtn" title="Normalizar saltos de línea y espacios"></button>
+                </div>
+                <div class="format-actions">
+                  <label class="format-btn" style="cursor:pointer;" id="importTxtLabel" title="Importar archivo .txt o .md">
+                    <input type="file" id="importTxtInput" accept=".txt,.md,text/plain" class="sr-only">
+                  </label>
+                </div>
+              </div>
+
+              <div class="editor-panes" id="chapterEditorPanes">
+                <textarea class="prose-textarea" id="chapterBodyInput" placeholder="Escribe, pega o arrastra un .txt aquí...&#10;&#10;Separa los párrafos con una línea en blanco.&#10;Usa **negrita**, *cursiva* o *** en una línea aparte para un separador de escena."></textarea>
+                <article id="chapterPreviewArea" class="prose-preview" hidden></article>
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <span class="mono-hint" id="chapterStatsHint">0 palabras</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-danger btn-sm" id="deleteChapterFromEditorBtn" hidden></button>
+                <button type="submit" class="btn btn-primary" id="saveChapterBtn"></button>
+              </div>
+            </div>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <!-- TAB 3: BIBLIOTECA Y BORRADO SEGURO -->
+    <section class="view-panel" id="panelLibrary" hidden>
+      <div class="metrics-strip" id="libraryMetrics"></div>
+
+      <div class="explorer-toolbar">
+        <div class="explorer-filters">
+          <div class="search-box" id="explorerSearchWrap">
+            <input class="input" id="librarySearchInput" type="search" placeholder="Buscar obra o capítulo...">
+          </div>
+          <div class="segmented" id="libraryCategoryFilter">
+            <button type="button" class="active" data-cat="all">Todas</button>
+            <button type="button" class="btn-cat" data-cat="originales">Originales</button>
+            <button type="button" class="btn-cat" data-cat="fanfic">Fanfic</button>
+            <button type="button" class="btn-cat" data-cat="poesia">Poesía</button>
+          </div>
+        </div>
+        <span class="mono-hint">Al borrar o reordenar un capítulo se recalculan sus enlaces vecinos.</span>
+      </div>
+
+      <div class="library-cards" id="libraryCards"></div>
+      <div class="orphan-section" id="orphanSection" hidden></div>
+    </section>
+
+    <!-- TAB 4: COMPILACION GLOBAL Y RELEASE -->
+    <section class="view-panel" id="panelPublish" hidden>
+      <div class="publish-grid">
+        <div class="publish-stack">
+          <div class="panel-card">
+            <div class="panel-header" style="margin-bottom:12px;padding-bottom:12px;">
+              <div>
+                <h2 class="subcard-title">Versión de la aplicación</h2>
+                <p class="panel-subtitle">Sincroniza package.json, tauri.conf.json y Cargo.toml antes de compilar.</p>
+              </div>
+              <span class="status-pill" id="appVersionSyncPill">Cargando...</span>
+            </div>
+            <div class="version-row">
+              <div class="field" style="flex:1;min-width:160px;">
+                <label for="appVersionInput" class="sr-only">Versión</label>
+                <input class="input" id="appVersionInput" type="text" placeholder="1.2.1">
+              </div>
+              <button type="button" class="btn btn-secondary" id="bumpVersionBtn"></button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header" style="margin-bottom:12px;padding-bottom:12px;">
+              <div>
+                <h2 class="subcard-title">Build global secuencial</h2>
+                <p class="panel-subtitle">Android finaliza por completo antes de iniciar Linux; luego inicia Windows (.exe portable).</p>
+              </div>
+              <span class="status-pill" id="globalBuildStatePill">Inactivo</span>
+            </div>
+
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+              <label class="toggle-label"><input type="checkbox" id="buildOptAndroid" checked><span>Android (.apk)</span></label>
+              <label class="toggle-label"><input type="checkbox" id="buildOptLinux" checked><span>Linux (bin + AppImage)</span></label>
+              <label class="toggle-label"><input type="checkbox" id="buildOptWindows" checked><span>Windows (.exe)</span></label>
+            </div>
+
+            <div class="step-chain">
+              <div class="step-node" id="stepNodeAndroid"><span>1. Android</span><span class="mono-hint" id="stepStatusAndroid">-</span></div>
+              <div class="step-node" id="stepNodeLinux"><span>2. Linux</span><span class="mono-hint" id="stepStatusLinux">-</span></div>
+              <div class="step-node" id="stepNodeWindows"><span>3. Windows</span><span class="mono-hint" id="stepStatusWindows">-</span></div>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="startGlobalBuildBtn"></button>
+              <button type="button" class="btn btn-danger btn-sm" id="cancelGlobalBuildBtn" hidden>Detener</button>
+            </div>
+
+            <pre class="build-log-box" id="buildLogBox" hidden></pre>
+          </div>
+
+          <div class="panel-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <h2 class="subcard-title">Builds detectados en raíz</h2>
+                <p class="panel-subtitle">Se detectan solos para adjuntarlos al Release de GitHub.</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="refreshReleaseBtn"></button>
+            </div>
+            <div class="artifact-list" id="detectedArtifactsList"></div>
+          </div>
+        </div>
+
+        <form class="panel-card" id="publishForm">
+          <div class="panel-header" style="margin-bottom:14px;padding-bottom:14px;">
+            <div>
+              <h1 class="panel-title">Commit, Tag y Release</h1>
+              <p class="panel-subtitle" id="gitRepoMeta">Consultando repositorio...</p>
+            </div>
+            <span class="status-pill" id="ghAuthPill">gh</span>
+          </div>
+
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span class="field-label">Cambios en el repositorio</span>
+              <span class="mono-hint" id="gitChangesCount">0 cambios</span>
+            </div>
+            <div class="git-changes-list" id="gitChangesList"></div>
+          </div>
+
+          <div class="release-fields">
+            <div class="field">
+              <label for="commitMessageInput">Mensaje de commit</label>
+              <input class="input" id="commitMessageInput" type="text" placeholder="Ej. feat: nuevos capítulos y release v1.2.1">
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <label class="toggle-label"><input type="checkbox" id="pubPushCheck" checked><span>Subir commit a origin</span></label>
+              <label class="toggle-label"><input type="checkbox" id="pubReleaseCheck"><span>Crear tag y publicar GitHub Release</span></label>
+            </div>
+
+            <div id="githubReleaseOptions" hidden style="display:flex;flex-direction:column;gap:12px;">
+              <div class="fields-grid">
+                <div class="field">
+                  <label for="releaseTagInput">Tag de versión</label>
+                  <input class="input" id="releaseTagInput" type="text" placeholder="v1.2.0">
+                </div>
+                <div class="field">
+                  <label for="releaseTitleInput">Título del Release</label>
+                  <input class="input" id="releaseTitleInput" type="text" placeholder="GreatBook Library v1.2.0">
+                </div>
+              </div>
+              <div class="field">
+                <label for="releaseNotesInput">Notas de la versión</label>
+                <textarea class="textarea" id="releaseNotesInput" style="min-height:90px;" placeholder="Novedades de esta versión..."></textarea>
+              </div>
+              <span class="mono-hint" id="releaseAttachSummary">0 artefactos seleccionados para adjuntar.</span>
+            </div>
+          </div>
+
+          <div class="release-link-box" id="publishResultBox" hidden></div>
+
+          <div class="form-footer">
+            <span class="mono-hint" id="lastTagHint">Último tag: ninguno</span>
+            <button type="submit" class="btn btn-primary" id="runPublishBtn"></button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de confirmacion -->
+  <div class="modal-backdrop" id="confirmModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="modalTitle">Confirmar acción</h2>
+        <button type="button" class="btn-icon" id="modalCloseBtn" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body" id="modalMessage"></div>
+      <label class="modal-check" id="modalExtraCheckWrap" hidden>
+        <input type="checkbox" id="modalExtraCheckbox" checked>
+        <span id="modalExtraCheckLabel"></span>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="modalCancelBtn">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="modalConfirmBtn">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

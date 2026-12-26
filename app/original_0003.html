@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreatBook Library - El Último Apto: Llegué Después del Fin</title>
+    <script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="logo.png" />
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta name="description" content="GreatBook Library - Lectura offline. Grandes Libros y Grandes promesas.">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>GreatBook Library</h1>
+        </div>
+    </header>
+
+    <nav class="nav-desktop">
+        <ul class="desktop-menu">
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="catalogo.html">Catálogo</a></li>
+            <li><a href="noticias.html">Noticias</a></li>
+            <li><a href="terminos.html">Términos</a></li>
+            <li><a href="descargas.html">Descargar</a></li>
+        </ul>
+    </nav>
+
+    <nav class="nav-mobile">
+        <div class="circle"></div>
+        <div class="menu-mobile-container">
+            <ul class="mobile-menu-list">
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="catalogo.html">Catálogo</a></li>
+                <li><a href="noticias.html">Noticias</a></li>
+                <li><a href="terminos.html">Términos</a></li>
+                <li><a href="descargas.html">Descargar</a></li>
+            </ul>
+        </div>
+        <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">
+            <div class="burger-lines">
+                <div class="x"></div>
+                <div class="y"></div>
+                <div class="z"></div>
+            </div>
+        </button>
+    </nav>
+
+    <main>
+        <div class="container book-details-container">
+            <section class="book-cover">
+                <img src="poster/el_ultimo_apto_llegue_despues_del_fi_pmj4.jpg" alt="Portada de El Último Apto: Llegué Después del Fin" loading="lazy">
+            </section>
+
+            <section class="book-info">
+                <h1>El Último Apto: Llegué Después del Fin</h1>
+                <p class="synopsis">La Tierra murió. Solo los niños y los aptos cruzaron al otro mundo. Eiden no estaba en la lista. Aun así, en el último segundo, algo le ofreció un lugar. Daba demasiado miedo como para decirle que no.</p>
+
+                <ul class="book-details">
+                    <li><strong>Estado</strong> En progreso</li>
+                    <li><strong>Autor</strong> Javi Star</li>
+                    <li><strong>Editorial</strong> GreatBook-Editorial</li>
+                    <li><strong>Año</strong> 2026</li>
+                    <li><strong>Género</strong> Fantasia</li>
+                </ul>
+            </section>
+        </div>
+
+        <div class="container chapter-menu-container">
+            <section class="chapter-menu">
+                <h2>Capítulos</h2>
+                <ul class="chapter-list">
+                    <li><a href="chapter.html?id=original_0003_0001">Prologo</a></li>
+                </ul>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>© 2026 GreatBook Library. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script type="module" src="responsivo.ts"></script>
+</body>
+</html>

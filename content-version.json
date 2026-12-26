@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-24-1",
+  "version": "2026-12-26-20",
   "files": [
     "index.html",
     "catalogo.html",
@@ -13,7 +13,8 @@
     "fanfic_0001.html",
     "fanfic_0002.html",
     "original_0001.html",
-    "original_0002.html",
+    "original_0003.html",
+    "original_0004.html",
     "poesia_1.html",
     "content/fanfic_1_001.json",
     "content/fanfic_1_002.json",
@@ -23,7 +24,12 @@
     "content/fanfic_2_001.json",
     "content/fanfic_2_002.json",
     "content/original_0001_prologo.json",
-    "content/original_0002_0001.json",
+    "content/original_0003_0001.json",
+    "content/original_0004_0001.json",
+    "content/original_0004_0002.json",
+    "content/original_0004_0003.json",
+    "content/original_0004_0004.json",
+    "content/original_0004_0005.json",
     "content/poesia_1_001.json",
     "style.css",
     "responsivo.ts",
@@ -32,12 +38,16 @@
     "sw.js",
     "logo.png",
     "poster/1.png",
+    "poster/2.jpg",
     "poster/3.png",
     "poster/4.png",
-    "poster/5.jpg",
     "poster/6.jpg",
+    "poster/7.jpg",
+    "poster/8.jpg",
     "poster/ds/android.png",
     "poster/ds/linux.png",
-    "poster/ds/windows.png"
+    "poster/ds/windows.png",
+    "poster/el_ultimo_apto_llegue_despues_del_fi_pmj4.jpg",
+    "poster/villana_perfecto_entonces_yo_decido__suji.jpg"
   ]
 }
