@@ -1,30 +1,35 @@
-// Comprobación de APK para Android. La actualización de contenido web la gestiona el Service Worker.
-// La persistencia nativa se implementará como comando Rust/Tauri cuando se active el caché local.
+// Comprobación de actualizaciones para apps nativas (Android, Windows y Linux).
 
 import { greatbookNative } from './native/greatbookNative'
 
-const isAndroid = greatbookNative.platform.isAndroid
-const isTauri = greatbookNative.platform.isTauri
-
-async function checkApkUpdate(): Promise<void> {
-  if (!isAndroid && !isTauri) return
+async function checkAppUpdate(): Promise<void> {
+  if (!greatbookNative.isTauri) return
 
   try {
     const appInfo = await greatbookNative.getAppInfo()
-    const currentVersion = appInfo?.version || '1.2.0'
+    const currentVersion = (appInfo?.version || '1.2.0').replace(/^v/i, '')
     const release = await greatbookNative.updates.latest()
-    if (!release) return
-    const latestVersion = release.tag_name?.replace(/^v/i, '')
+    const latestVersion = release?.tag_name?.replace(/^v/i, '')
     if (!latestVersion || latestVersion === currentVersion) return
 
-    const apkAsset = release.assets?.find((asset) => asset.name.endsWith('.apk'))
-    if (!apkAsset) return
+    const asset = greatbookNative.updates.pickAsset(release, appInfo.platform)
+    if (!asset) return
 
-    const detail = { version: latestVersion, url: apkAsset.browser_download_url }
-    window.dispatchEvent(new CustomEvent('apk-update-available', { detail }))
+    window.dispatchEvent(
+      new CustomEvent('apk-update-available', {
+        detail: {
+          version: latestVersion,
+          url: asset.browser_download_url,
+          size: asset.size || 0,
+          body: release?.body || '',
+          publishedAt: release?.published_at || '',
+          platform: appInfo.platform,
+        },
+      }),
+    )
   } catch {
     // Una comprobación fallida no debe impedir la lectura de la biblioteca.
   }
 }
 
-void checkApkUpdate()
+void checkAppUpdate()

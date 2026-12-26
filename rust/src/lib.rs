@@ -1,7 +1,7 @@
 use serde::Serialize;
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 
 #[derive(Serialize)]
 struct AppInfo {
@@ -178,6 +178,221 @@ fn backup_export(app: AppHandle, snapshot: String) -> Result<String, String> {
     Ok(path.to_string_lossy().into_owned())
 }
 
+#[derive(Clone, Serialize)]
+struct DesktopUpdateProgress {
+    stage: &'static str,
+    percent: u8,
+    downloaded: u64,
+    total: u64,
+    message: String,
+}
+
+fn emit_desktop_progress(app: &AppHandle, progress: DesktopUpdateProgress) {
+    let _ = app.emit("desktop-update-progress", progress);
+}
+
+#[cfg(not(target_os = "android"))]
+fn allowed_update_url(url: &str) -> bool {
+    url.starts_with("https://github.com/")
+        || url.starts_with("https://objects.githubusercontent.com/")
+        || url.starts_with("https://release-assets.githubusercontent.com/")
+}
+
+#[cfg(not(target_os = "android"))]
+fn download_with_progress(
+    app: &AppHandle,
+    url: &str,
+    dest: &std::path::Path,
+    total_bytes: u64,
+) -> Result<u64, String> {
+    let mut cmd = if cfg!(target_os = "windows") {
+        let mut c = std::process::Command::new("curl.exe");
+        c.args(["-L", "--fail", "--silent", "--show-error", "-o"])
+            .arg(dest)
+            .arg(url);
+        c
+    } else {
+        let mut c = std::process::Command::new("curl");
+        c.args(["-L", "--fail", "--silent", "--show-error", "-o"])
+            .arg(dest)
+            .arg(url);
+        c
+    };
+
+    let mut child = match cmd.spawn() {
+        Ok(ch) => ch,
+        Err(_err) => {
+            #[cfg(target_os = "windows")]
+            {
+                let script = format!(
+                    "$ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest -Uri '{}' -OutFile '{}'",
+                    url.replace('\'', "''"),
+                    dest.to_string_lossy().replace('\'', "''")
+                );
+                std::process::Command::new("powershell")
+                    .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", &script])
+                    .spawn()
+                    .map_err(|e| format!("No se pudo iniciar la descarga: {e}"))?
+            }
+            #[cfg(not(target_os = "windows"))]
+            {
+                return Err(format!("No se encontró curl para descargar: {_err}"));
+            }
+        }
+    };
+
+    loop {
+        if let Some(status) = child.try_wait().map_err(|e| e.to_string())? {
+            if !status.success() {
+                return Err(format!("La descarga falló (código {})", status.code().unwrap_or(-1)));
+            }
+            break;
+        }
+        let downloaded = std::fs::metadata(dest).map(|m| m.len()).unwrap_or(0);
+        let pct = if total_bytes > 0 {
+            ((downloaded.saturating_mul(100)) / total_bytes).min(99) as u8
+        } else {
+            0
+        };
+        emit_desktop_progress(
+            app,
+            DesktopUpdateProgress {
+                stage: "downloading",
+                percent: pct,
+                downloaded,
+                total: total_bytes,
+                message: "Descargando actualización...".to_string(),
+            },
+        );
+        std::thread::sleep(std::time::Duration::from_millis(220));
+    }
+
+    let final_size = std::fs::metadata(dest).map(|m| m.len()).unwrap_or(0);
+    if final_size < 512_000 {
+        return Err("El archivo descargado está vacío o incompleto.".to_string());
+    }
+    Ok(final_size)
+}
+
+#[tauri::command]
+fn install_desktop_update(app: AppHandle, url: String, total_bytes: Option<u64>) -> Result<(), String> {
+    #[cfg(target_os = "android")]
+    {
+        let _ = (app, url, total_bytes);
+        Err("En Android usa el instalador nativo.".to_string())
+    }
+
+    #[cfg(not(target_os = "android"))]
+    {
+        if !allowed_update_url(&url) {
+            return Err("URL de actualización no permitida.".to_string());
+        }
+
+        let expected = total_bytes.unwrap_or(0);
+        let app_clone = app.clone();
+
+        std::thread::spawn(move || {
+            let result: Result<(), String> = (|| {
+                emit_desktop_progress(
+                    &app_clone,
+                    DesktopUpdateProgress {
+                        stage: "downloading",
+                        percent: 0,
+                        downloaded: 0,
+                        total: expected,
+                        message: "Conectando con GitHub...".to_string(),
+                    },
+                );
+
+                #[cfg(target_os = "linux")]
+                let target_path = std::env::var_os("APPIMAGE")
+                    .map(PathBuf::from)
+                    .filter(|p| p.exists())
+                    .or_else(|| std::env::current_exe().ok())
+                    .ok_or_else(|| "No se pudo localizar el ejecutable actual.".to_string())?;
+
+                #[cfg(not(target_os = "linux"))]
+                let target_path = std::env::current_exe()
+                    .map_err(|e| format!("No se pudo localizar el ejecutable actual: {e}"))?;
+
+                let parent = target_path
+                    .parent()
+                    .ok_or_else(|| "Directorio del ejecutable inválido.".to_string())?;
+                let temp_path = parent.join(".greatbook-update.tmp");
+                let _ = std::fs::remove_file(&temp_path);
+
+                let final_size = download_with_progress(&app_clone, &url, &temp_path, expected)?;
+
+                emit_desktop_progress(
+                    &app_clone,
+                    DesktopUpdateProgress {
+                        stage: "installing",
+                        percent: 100,
+                        downloaded: final_size,
+                        total: final_size,
+                        message: "Aplicando actualización y reiniciando...".to_string(),
+                    },
+                );
+
+                #[cfg(unix)]
+                {
+                    use std::os::unix::fs::PermissionsExt;
+                    std::fs::set_permissions(&temp_path, std::fs::Permissions::from_mode(0o755))
+                        .map_err(|e| format!("No se pudieron asignar permisos: {e}"))?;
+                    std::fs::rename(&temp_path, &target_path)
+                        .map_err(|e| format!("No se pudo reemplazar el ejecutable: {e}"))?;
+                    std::process::Command::new(&target_path)
+                        .spawn()
+                        .map_err(|e| format!("Actualizado, pero no se pudo reiniciar: {e}"))?;
+                    app_clone.exit(0);
+                }
+
+                #[cfg(target_os = "windows")]
+                {
+                    let new_exe = parent.join(".greatbook-update.new.exe");
+                    let _ = std::fs::remove_file(&new_exe);
+                    std::fs::rename(&temp_path, &new_exe)
+                        .map_err(|e| format!("No se pudo preparar el ejecutable: {e}"))?;
+
+                    let cmd_script = parent.join(".greatbook-apply-update.cmd");
+                    let target_str = target_path.to_string_lossy().replace('"', "");
+                    let new_str = new_exe.to_string_lossy().replace('"', "");
+                    let bat_str = cmd_script.to_string_lossy().replace('"', "");
+                    let script_body = format!(
+                        "@echo off\r\nping 127.0.0.1 -n 3 > nul\r\nmove /Y \"{}\" \"{}\"\r\nstart \"\" \"{}\"\r\ndel \"%~f0\"\r\n",
+                        new_str, target_str, target_str
+                    );
+                    std::fs::write(&cmd_script, script_body)
+                        .map_err(|e| format!("No se pudo escribir script de actualización: {e}"))?;
+
+                    std::process::Command::new("cmd")
+                        .args(["/C", "start", "", "/MIN", &bat_str])
+                        .spawn()
+                        .map_err(|e| format!("No se pudo lanzar el reemplazo en Windows: {e}"))?;
+                    app_clone.exit(0);
+                }
+
+                Ok(())
+            })();
+
+            if let Err(err) = result {
+                emit_desktop_progress(
+                    &app_clone,
+                    DesktopUpdateProgress {
+                        stage: "error",
+                        percent: 0,
+                        downloaded: 0,
+                        total: 0,
+                        message: err,
+                    },
+                );
+            }
+        });
+
+        Ok(())
+    }
+}
+
 #[tauri::command]
 fn app_quit(app: AppHandle) {
     app.exit(0);
@@ -196,6 +411,7 @@ pub fn run() {
             content_clear_cache,
             diagnostics_state,
             backup_export,
+            install_desktop_update,
             app_quit
         ])
         .run(tauri::generate_context!())

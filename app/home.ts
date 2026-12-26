@@ -59,12 +59,10 @@ window.addEventListener('apk-update-available', (event) => {
   const banner = document.createElement('div')
   banner.className = 'apk-update-banner'
   const text = document.createElement('span')
-  text.textContent = `Nueva versión disponible: v${detail.version}`
+  text.textContent = `Nueva versión v${detail.version} disponible`
   const link = document.createElement('a')
-  link.href = detail.url
-  link.target = '_blank'
-  link.rel = 'noopener'
-  link.textContent = 'Descargar APK'
+  link.href = 'descargas.html'
+  link.textContent = 'Actualizar ahora'
   const close = document.createElement('button')
   close.type = 'button'
   close.setAttribute('aria-label', 'Cerrar')
