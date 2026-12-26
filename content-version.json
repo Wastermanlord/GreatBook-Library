@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-26-20",
+  "version": "2026-12-26-21",
   "files": [
     "index.html",
     "catalogo.html",
@@ -25,6 +25,7 @@
     "content/fanfic_2_002.json",
     "content/original_0001_prologo.json",
     "content/original_0003_0001.json",
+    "content/original_0003_0002.json",
     "content/original_0004_0001.json",
     "content/original_0004_0002.json",
     "content/original_0004_0003.json",
